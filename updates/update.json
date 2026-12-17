@@ -3,9 +3,9 @@
     "hanchens-zotero-tldr@local": {
       "updates": [
         {
-          "version": "0.4.2",
-          "update_link": "https://github.com/XuZhiangDLUT/ZoteroTLDR/releases/download/v0.4.2/hanchen-s-zotero-tldr.xpi",
-          "update_hash": "sha512:5e4c53a61a051e0e9dbced0a5f11f80a3ba7df370ab61ed2658bd39aeda3c1fb2b0ae345b2f005ef8e945d1dd332979f56be4167faa0141822d09ddfc944068a",
+          "version": "0.4.3",
+          "update_link": "https://github.com/XuZhiangDLUT/ZoteroTLDR/releases/download/v0.4.3/hanchen-s-zotero-tldr.xpi",
+          "update_hash": "sha512:d9fe347cc16ab9dc314c98b5b599da58cd67e9416e272a7377f594321a526de6849ffd0cef42cc2d9cbb8cc322f1047bd37eae9d1d45074a0fff2f24e30baf33",
           "applications": {
             "zotero": {
               "strict_min_version": "6.999",
