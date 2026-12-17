@@ -125,7 +125,7 @@
       <menulist
         id="zotero-prefpane-__addonRef__-geminiPdfParseMode"
         native="true"
-        style="width: 180px"
+        style="width: 220px"
       >
         <menupopup>
           <menuitem
@@ -280,13 +280,20 @@
     </hbox>
 
     <vbox>
-      <label data-l10n-id="pref-prompt">Prompt Template:</label>
+      <label data-l10n-id="pref-prompt">Custom Prompt Template:</label>
       <html:textarea
         id="zotero-prefpane-__addonRef__-geminiPrompt"
         preference="extensions.zotero.__addonRef__.geminiPrompt"
         rows="8"
-        style="width: 100%"
-      />
+        style="
+          display: block;
+          box-sizing: border-box;
+          width: 100%;
+          min-width: 0;
+          overflow: auto;
+          resize: vertical;
+        "
+      ></html:textarea>
     </vbox>
   </groupbox>
 
@@ -374,7 +381,7 @@
       <menulist
         id="zotero-prefpane-__addonRef__-openaiCompatiblePdfParseMode"
         native="true"
-        style="width: 180px"
+        style="width: 220px"
       >
         <menupopup>
           <menuitem
@@ -529,13 +536,20 @@
     </hbox>
 
     <vbox>
-      <label data-l10n-id="pref-prompt">Prompt Template:</label>
+      <label data-l10n-id="pref-prompt">Custom Prompt Template:</label>
       <html:textarea
         id="zotero-prefpane-__addonRef__-openaiCompatiblePrompt"
         preference="extensions.zotero.__addonRef__.openaiCompatiblePrompt"
         rows="8"
-        style="width: 100%"
-      />
+        style="
+          display: block;
+          box-sizing: border-box;
+          width: 100%;
+          min-width: 0;
+          overflow: auto;
+          resize: vertical;
+        "
+      ></html:textarea>
     </vbox>
   </groupbox>
 
@@ -608,7 +622,7 @@
       <menulist
         id="zotero-prefpane-__addonRef__-mimoPdfParseMode"
         native="true"
-        style="width: 180px"
+        style="width: 220px"
       >
         <menupopup>
           <menuitem
@@ -763,13 +777,20 @@
     </hbox>
 
     <vbox>
-      <label data-l10n-id="pref-prompt">Prompt Template:</label>
+      <label data-l10n-id="pref-prompt">Custom Prompt Template:</label>
       <html:textarea
         id="zotero-prefpane-__addonRef__-mimoPrompt"
         preference="extensions.zotero.__addonRef__.mimoPrompt"
         rows="8"
-        style="width: 100%"
-      />
+        style="
+          display: block;
+          box-sizing: border-box;
+          width: 100%;
+          min-width: 0;
+          overflow: auto;
+          resize: vertical;
+        "
+      ></html:textarea>
     </vbox>
   </groupbox>
 
@@ -842,7 +863,7 @@
       <menulist
         id="zotero-prefpane-__addonRef__-mimoBalancePdfParseMode"
         native="true"
-        style="width: 180px"
+        style="width: 220px"
       >
         <menupopup>
           <menuitem
@@ -997,13 +1018,20 @@
     </hbox>
 
     <vbox>
-      <label data-l10n-id="pref-prompt">Prompt Template:</label>
+      <label data-l10n-id="pref-prompt">Custom Prompt Template:</label>
       <html:textarea
         id="zotero-prefpane-__addonRef__-mimoBalancePrompt"
         preference="extensions.zotero.__addonRef__.mimoBalancePrompt"
         rows="8"
-        style="width: 100%"
-      />
+        style="
+          display: block;
+          box-sizing: border-box;
+          width: 100%;
+          min-width: 0;
+          overflow: auto;
+          resize: vertical;
+        "
+      ></html:textarea>
     </vbox>
   </groupbox>
 
@@ -1050,7 +1078,7 @@
       <menulist
         id="zotero-prefpane-__addonRef__-openaiNativePdfParseMode"
         native="true"
-        style="width: 180px"
+        style="width: 220px"
       >
         <menupopup>
           <menuitem
@@ -1136,19 +1164,46 @@
         data-l10n-id="pref-prompt"
         control="zotero-prefpane-__addonRef__-openaiNativePrompt"
       >
-        Prompt Template:
+        Custom Prompt Template:
       </label>
       <html:textarea
         id="zotero-prefpane-__addonRef__-openaiNativePrompt"
         preference="extensions.zotero.__addonRef__.openaiNativePrompt"
         rows="8"
-        style="width: 100%"
-      />
+        style="
+          display: block;
+          box-sizing: border-box;
+          width: 100%;
+          min-width: 0;
+          overflow: auto;
+          resize: vertical;
+        "
+      ></html:textarea>
       <html:p data-l10n-id="pref-openai-inherited-prompt">
-        Leave this field empty to use the previous provider's prompt.
+        If empty, use the previous provider's custom template if available, or
+        the built-in template.
       </html:p>
     </vbox>
   </groupbox>
+
+  <html:details style="margin-top: 8px; min-width: 0">
+    <html:summary data-l10n-id="pref-prompt-preview">
+      Preview the prompt template used when the field is empty
+    </html:summary>
+    <html:pre
+      id="zotero-prefpane-__addonRef__-promptPreview"
+      style="
+        box-sizing: border-box;
+        max-height: 14em;
+        overflow: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        margin: 6px 0;
+        padding: 6px;
+        border: 1px solid GrayText;
+      "
+    ></html:pre>
+  </html:details>
 
   <hbox align="center" style="margin-top: 10px; gap: 10px">
     <label value="v__buildVersion__" style="color: #888; font-size: 11px" />

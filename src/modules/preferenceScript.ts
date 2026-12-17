@@ -3,7 +3,7 @@ import { AISummaryModule } from "./aiSummary";
 import { getString } from "../utils/locale";
 import {
   DEFAULT_PROVIDER,
-  getOpenAIInheritedPrompt,
+  getEmptyPromptTemplate,
   getPref,
   normalizeProvider,
   setActiveProvider,
@@ -81,6 +81,7 @@ function initMenuLists(win: Window) {
         win.setTimeout(() => updateProviderSettingsVisibility(doc), 0);
       } else {
         setPref(pref, select.value);
+        if (pref.endsWith("PdfParseMode")) updatePromptPreview(doc);
       }
     });
   }
@@ -119,11 +120,16 @@ function updateProviderSettingsVisibility(doc: Document) {
       settings?.setAttribute("hidden", "true");
     }
   }
-  if (selected === "openai-native") {
-    const prompt = doc.querySelector<HTMLTextAreaElement>(
-      `#${paneId}openaiNativePrompt`,
+  updatePromptPreview(doc);
+}
+
+function updatePromptPreview(doc: Document) {
+  const preview = doc.getElementById(`${paneId}promptPreview`);
+  if (preview) {
+    // Unlike a multiline textarea placeholder, this preview scrolls on its own.
+    preview.textContent = getEmptyPromptTemplate(
+      normalizeProvider(getPref("activeProvider")),
     );
-    if (prompt) prompt.placeholder = getOpenAIInheritedPrompt();
   }
 }
 

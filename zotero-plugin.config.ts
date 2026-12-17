@@ -52,6 +52,8 @@ export default defineConfig({
   },
 
   test: {
+    // Keep Node-only tests (test:provider, test:queue, test:notes) out of Zotero.
+    entries: "test/desktop",
     waitForPlugin: `() => Zotero.${pkg.config.addonInstance}.data.initialized`,
   },
 

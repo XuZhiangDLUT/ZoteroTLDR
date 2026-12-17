@@ -1,4 +1,5 @@
-import { marked } from "marked";
+import { summaryMarkdownToHTML } from "./noteMarkdown";
+import { buildSummaryPrompt } from "../llm/summaryPrompt";
 import { getPrefs, type AddonPrefs } from "../utils/prefs";
 import {
   summarizeWithRemotePdf,
@@ -486,14 +487,6 @@ interface SummaryTaskData {
 const globalTaskQueue = new GlobalTaskQueue<SummaryTaskData>();
 
 /**
- * 将 Markdown 转换为 HTML
- */
-function markdownToHTML(md: string): string {
-  if (!md) return "<p>(无内容)</p>";
-  return marked.parse(md) as string;
-}
-
-/**
  * 安全关闭进度窗计时器，避免窗口已被销毁时抛出 NS_ERROR_NOT_INITIALIZED
  */
 function safeStartCloseTimer(pw: any, delayMs: number): void {
@@ -895,35 +888,6 @@ async function getEligibleAttachments(
 /**
  * 构建提示词，替换模板变量
  */
-function buildPrompt(
-  template: string,
-  data: { title: string; abstract: string; content: string; fileName?: string },
-): string {
-  return template
-    .split("{title}")
-    .join(data.title || "")
-    .split("{abstract}")
-    .join(data.abstract || "")
-    .split("{content}")
-    .join(data.content || "")
-    .split("{fileName}")
-    .join(data.fileName || "");
-}
-
-const DEFAULT_PROMPT_TEMPLATE =
-  "请阅读以下论文信息与内容片段，并输出结构化中文摘要：\n" +
-  "- 题目：{title}\n" +
-  "- 摘要：{abstract}\n" +
-  "- 正文片段（可能被截断）：\n{content}\n\n" +
-  "请用要点列出：研究问题、方法、数据/实验、主要结论、贡献与局限。";
-
-const DEFAULT_REMOTE_PROMPT_TEMPLATE =
-  "请仔细阅读这个 PDF 文档，输出结构化中文摘要。\n" +
-  "论文题目：{title}\n" +
-  "摘要：{abstract}\n\n" +
-  "请用要点列出：研究问题、方法、数据/实验、主要结论、贡献与局限。\n" +
-  "如果文档中包含图表，请简要描述关键图表的内容。";
-
 /**
  * 读取文件并转换为 base64
  */
@@ -962,7 +926,7 @@ async function saveChildNote(
   pdfFileName: string,
   prefs: AddonPrefs,
 ): Promise<void> {
-  const html = markdownToHTML(markdown);
+  const html = summaryMarkdownToHTML(markdown);
   const note = new Zotero.Item("note");
   const nowStr = new Date().toLocaleString();
 
@@ -1013,9 +977,7 @@ async function summarizeSinglePdf(
   let usedLocalFallback = false;
 
   if (prefs.pdfParseMode === "remote") {
-    // 使用远端解析专用的提示词模板（如果用户没有自定义）
-    const template = prefs.prompt?.trim() || DEFAULT_REMOTE_PROMPT_TEMPLATE;
-    const prompt = buildPrompt(template, {
+    const prompt = buildSummaryPrompt(prefs.prompt, "remote", {
       title,
       abstract,
       content: "", // 远端模式下不使用本地文本
@@ -1074,8 +1036,7 @@ async function summarizeSinglePdf(
         }
 
         // 使用本地文本重试
-        const localTemplate = prefs.prompt?.trim() || DEFAULT_PROMPT_TEMPLATE;
-        const localPrompt = buildPrompt(localTemplate, {
+        const localPrompt = buildSummaryPrompt(prefs.prompt, "local", {
           title,
           abstract,
           content: localText,
@@ -1102,8 +1063,7 @@ async function summarizeSinglePdf(
     requireSummaryMarkdown(result, "远端解析");
   } else {
     // 本地解析模式：使用本地提取的文本
-    const template = prefs.prompt?.trim() || DEFAULT_PROMPT_TEMPLATE;
-    const prompt = buildPrompt(template, {
+    const prompt = buildSummaryPrompt(prefs.prompt, "local", {
       title,
       abstract,
       content: attachment.text,

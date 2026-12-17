@@ -1,3 +1,4 @@
+import { getDefaultSummaryPrompt } from "../llm/summaryPrompt";
 import { config } from "../../package.json";
 import {
   normalizeOpenAIReasoningEffort,
@@ -280,10 +281,13 @@ function readString(
 }
 
 function readPrompt(provider: LLMProvider): string {
-  return String(readProviderPref(provider, "prompt", "prompt") ?? "");
+  const value = String(readProviderPref(provider, "prompt") ?? "");
+  return provider === "gemini-native" && !value.trim()
+    ? String(getPref("prompt") ?? "")
+    : value;
 }
 
-export function getOpenAIInheritedPrompt(): string {
+function getOpenAIInheritedPrompt(): string {
   const source = normalizeProvider(getPref("openaiNativePromptSource"));
   return readPrompt(source === "openai-native" ? DEFAULT_PROVIDER : source);
 }
@@ -313,9 +317,26 @@ function readBoolean(
   return Boolean(PROVIDER_DEFAULTS[provider][key]);
 }
 
-/**
- * 获取所有偏好设置，带默认值
- */
+function readPdfParseMode(provider: LLMProvider): PdfParseMode {
+  return normalizePdfParseMode(
+    readProviderPref(provider, "pdfParseMode", "pdfParseMode"),
+    PROVIDER_DEFAULTS[provider].pdfParseMode,
+  );
+}
+
+export function getEmptyPromptTemplate(provider: LLMProvider): string {
+  const inherited =
+    provider === "openai-native"
+      ? getOpenAIInheritedPrompt()
+      : provider === "gemini-native"
+        ? String(getPref("prompt") ?? "")
+        : "";
+  return (
+    inherited.trim() || getDefaultSummaryPrompt(readPdfParseMode(provider))
+  );
+}
+
+/** 获取所有偏好设置，带默认值。 */
 export function getPrefs(): AddonPrefs {
   const provider = normalizeProvider(getPref("activeProvider" as any));
   const apiBase = readString(provider, "apiBase", "apiBase").replace(/\/$/, "");
@@ -380,11 +401,6 @@ export function getPrefs(): AddonPrefs {
     ),
   );
   const prompt = readPrompt(provider);
-  const pdfParseMode = normalizePdfParseMode(
-    readProviderPref(provider, "pdfParseMode", "pdfParseMode"),
-    PROVIDER_DEFAULTS[provider].pdfParseMode,
-  );
-
   return {
     provider,
     providerLabel: PROVIDER_LABEL[provider],
@@ -412,6 +428,6 @@ export function getPrefs(): AddonPrefs {
       provider === "openai-native" && !prompt.trim()
         ? getOpenAIInheritedPrompt()
         : prompt,
-    pdfParseMode,
+    pdfParseMode: readPdfParseMode(provider),
   };
 }

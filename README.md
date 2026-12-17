@@ -49,7 +49,7 @@ Open **Tools > Plugins** (called **Add-ons** in older versions), click the gear,
 
 Select **OpenAI (Official)** and enter your project API key. The profile uses `gpt-6-luna` at `https://api.openai.com/v1/responses`. **Reasoning Effort** defaults to `max` and also supports `none`, `low`, `medium`, `high`, and `xhigh`. The model has a 1,050,000-token context window and a 922,000-token input limit. Reasoning and visible text share the 128,000-token output budget. [GPT-6 Luna documentation](https://developers.openai.com/api/docs/models/gpt-6-luna)
 
-Leave **Prompt Template** empty to use the prompt from the provider you switched from. If no source provider has been recorded, OpenAI uses the MiMo Balance API prompt.
+If **Custom Prompt Template** is empty, OpenAI inherits a custom template from the provider you switched from (MiMo Balance API if no source has been recorded). If that provider has no custom template, OpenAI uses the built-in template for the current PDF mode.
 
 Remote PDF upload is the default. Files at or above 50 MB fall back to local text extraction. You can also select local text extraction in settings. **Test API** sends a short request with reasoning disabled to check access to the model.
 
@@ -86,7 +86,11 @@ Only the active provider's settings are shown in the preferences panel.
 
 **Default**: `!*-mono.pdf, !*-dual.pdf` (excludes -mono.pdf and -dual.pdf files)
 
-## Prompt Template Variables
+## Prompt Templates and Formulas
+
+Use **Preview the prompt template used when the field is empty** to inspect the fallback without saving it as a custom template. The built-in template asks for a section-by-section reading in Simplified Chinese. Remote mode interprets figures from the PDF; local mode limits the analysis to extracted text and captions.
+
+Use `$J_{ij}$` for inline math. Put `$\frac{a_i}{b_i} = 1$` on its own line with blank lines before and after for display math. ZoteroTLDR saves these as native Zotero math nodes; Better Notes or a copy/paste step is not required. Existing notes and custom templates are not rewritten.
 
 - `{title}` - Paper title
 - `{abstract}` - Paper abstract

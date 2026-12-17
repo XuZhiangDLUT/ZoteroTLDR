@@ -49,7 +49,7 @@ https://raw.githubusercontent.com/XuZhiangDLUT/ZoteroTLDR/main/updates/update.js
 
 选择 **OpenAI（官方）** 并填写项目 API Key。此配置使用 `https://api.openai.com/v1/responses` 和 `gpt-6-luna`。**推理等级**默认 `max`，也可选 `none`、`low`、`medium`、`high` 或 `xhigh`。上下文窗口为 1,050,000 tokens，输入上限为 922,000 tokens，推理与可见正文共用 128,000 tokens 的输出预算。[GPT-6 Luna 官方文档](https://developers.openai.com/api/docs/models/gpt-6-luna)
 
-**提示词模板**留空时沿用切换前的 Provider 提示词。尚未记录来源时，默认使用 MiMo 余额 API 的提示词。
+**自定义提示词模板**留空时，OpenAI 沿用切换前服务商的自定义模板（尚未记录来源时参考 MiMo 余额 API）。如果来源没有自定义模板，则使用当前 PDF 解析模式的内置模板。
 
 默认上传 PDF。文件达到 50 MB 时会回退到本地文本提取，也可以在设置中直接选择本地模式。“测试 API”用关闭推理的短请求检查模型访问权限。
 
@@ -86,7 +86,11 @@ https://raw.githubusercontent.com/XuZhiangDLUT/ZoteroTLDR/main/updates/update.js
 
 **默认规则**：`!*-mono.pdf, !*-dual.pdf`（排除 -mono.pdf 和 -dual.pdf 文件）
 
-## 提示词模板变量
+## 提示词模板与公式
+
+展开**预览留空时使用的提示词模板**即可查看内容，不会把预览写成自定义模板。内置模板按论文原有章节顺序生成简体中文解读：远端模式读取 PDF 图表，本地模式只解读提取文本和图注可证实的信息。
+
+行内公式用 `$J_{ij}$`，独立公式如 `$\frac{a_i}{b_i} = 1$` 则单独成段、前后空一行。插件写入的是 Zotero 原生数学节点，不需要安装 Better Notes 或手动复制粘贴。现有笔记和自定义模板不会被改写。
 
 - `{title}` - 论文标题
 - `{abstract}` - 论文摘要

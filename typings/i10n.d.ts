@@ -46,6 +46,7 @@ export type FluentMessageId =
   | 'pref-openai-use-official'
   | 'pref-pdf-parse-mode'
   | 'pref-prompt'
+  | 'pref-prompt-preview'
   | 'pref-provider-gemini'
   | 'pref-provider-mimo'
   | 'pref-provider-mimo-balance'
