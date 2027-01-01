@@ -47,11 +47,13 @@ https://raw.githubusercontent.com/XuZhiangDLUT/ZoteroTLDR/main/updates/update.js
 
 ### OpenAI
 
-选择 **OpenAI（官方）** 并填写项目 API Key。此配置使用 `https://api.openai.com/v1/responses` 和 `gpt-6-luna`。**推理等级**默认 `max`，也可选 `none`、`low`、`medium`、`high` 或 `xhigh`。上下文窗口为 1,050,000 tokens，输入上限为 922,000 tokens，推理与可见正文共用 128,000 tokens 的输出预算。[GPT-6 Luna 官方文档](https://developers.openai.com/api/docs/models/gpt-6-luna)
+选择 **OpenAI（官方）** 并填写项目 API Key。模型可选 `gpt-6-luna`（默认）、`gpt-6.1-terra`、`gpt-6.2-sol`、`gpt-6.2-astra` 和 `gpt-6.3-astra`。测试与摘要均通过 `https://api.openai.com/v1/responses` 使用所选模型，实际权限以项目为准。
+
+**推理等级**可选 `low`、`medium`、`high`、`xhigh`、`max`（默认）。Luna 和 Terra 还可选 `none`。从 `none` 切到不支持该档的模型时使用 `low`，未手动改档时切回会恢复 `none`。“测试 API”用所选模型支持的最低推理等级检查访问权限。
 
 **自定义提示词模板**留空时，OpenAI 沿用切换前服务商的自定义模板（尚未记录来源时参考 MiMo 余额 API）。如果来源没有自定义模板，则使用当前 PDF 解析模式的内置模板。
 
-默认上传 PDF。文件达到 50 MB 时会回退到本地文本提取，也可以在设置中直接选择本地模式。“测试 API”用关闭推理的短请求检查模型访问权限。
+默认上传 PDF。文件达到 50 MB 时会回退到本地文本提取，也可以在设置中直接选择本地模式。
 
 ### Provider 默认参数
 

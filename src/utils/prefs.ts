@@ -4,7 +4,8 @@ import {
   normalizeOpenAIReasoningEffort,
   OPENAI_API_BASE,
   OPENAI_MAX_OUTPUT_TOKENS,
-  OPENAI_MODEL,
+  DEFAULT_OPENAI_MODEL,
+  normalizeOpenAIModel,
   type OpenAIReasoningEffort,
 } from "../llm/openai";
 
@@ -115,7 +116,7 @@ const PROVIDER_DEFAULTS: Record<LLMProvider, ProviderDefaults> = {
   "openai-native": {
     apiBase: OPENAI_API_BASE,
     apiKey: "",
-    model: OPENAI_MODEL,
+    model: DEFAULT_OPENAI_MODEL,
     temperature: 0,
     maxOutputTokens: OPENAI_MAX_OUTPUT_TOKENS,
     pdfParseMode: "remote",
@@ -342,6 +343,8 @@ export function getPrefs(): AddonPrefs {
   const apiBase = readString(provider, "apiBase", "apiBase").replace(/\/$/, "");
   const apiKey = readString(provider, "apiKey", "apiKey");
   const model = readString(provider, "model", "model");
+  const officialModel =
+    provider === "openai-native" ? normalizeOpenAIModel(model) : undefined;
   const temperature = readNumber(provider, "temperature", "temperature");
   const maxOutputTokens = Math.max(
     1,
@@ -406,15 +409,17 @@ export function getPrefs(): AddonPrefs {
     providerLabel: PROVIDER_LABEL[provider],
     apiKey,
     apiBase,
-    model,
+    model: officialModel ?? model,
     temperature,
     maxOutputTokens,
     enableThoughts,
     thinkingBudget,
-    openaiReasoningEffort:
-      provider === "openai-native"
-        ? normalizeOpenAIReasoningEffort(getPref("openaiNativeReasoningEffort"))
-        : undefined,
+    openaiReasoningEffort: officialModel
+      ? normalizeOpenAIReasoningEffort(
+          getPref("openaiNativeReasoningEffort"),
+          officialModel,
+        )
+      : undefined,
     concurrency,
     maxChars,
     attachmentFilter,

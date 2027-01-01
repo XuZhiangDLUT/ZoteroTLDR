@@ -1,7 +1,24 @@
 import type { SummarizeResult } from "./providers";
 
 export const OPENAI_API_BASE = "https://api.openai.com/v1";
-export const OPENAI_MODEL = "gpt-6-luna";
+export const DEFAULT_OPENAI_MODEL = "gpt-6-luna";
+export const OPENAI_MODELS = [
+  DEFAULT_OPENAI_MODEL,
+  "gpt-6.1-terra",
+  "gpt-6.2-sol",
+  "gpt-6.2-astra",
+  "gpt-6.3-astra",
+] as const;
+export type OpenAIModel = (typeof OPENAI_MODELS)[number];
+
+export function normalizeOpenAIModel(value: unknown): OpenAIModel {
+  return OPENAI_MODELS.find((model) => model === value) ?? DEFAULT_OPENAI_MODEL;
+}
+
+export function minimumOpenAIEffort(model: OpenAIModel) {
+  return model === "gpt-6-luna" || model === "gpt-6.1-terra" ? "none" : "low";
+}
+
 export const OPENAI_MAX_OUTPUT_TOKENS = 128_000;
 export const OPENAI_PDF_SIZE_LIMIT = 50_000_000;
 
@@ -19,7 +36,9 @@ export const DEFAULT_OPENAI_REASONING_EFFORT: OpenAIReasoningEffort = "max";
 
 export function normalizeOpenAIReasoningEffort(
   value: unknown,
+  model: OpenAIModel,
 ): OpenAIReasoningEffort {
+  if (value === "none") return minimumOpenAIEffort(model);
   return (
     OPENAI_REASONING_EFFORTS.find((effort) => effort === value) ??
     DEFAULT_OPENAI_REASONING_EFFORT
@@ -57,6 +76,7 @@ function responseError(response?: OpenAIResponse): string {
 
 async function postOpenAIResponse(
   apiKey: string,
+  model: OpenAIModel,
   body: Record<string, unknown>,
 ): Promise<Response> {
   const response = await fetch(`${OPENAI_API_BASE}/responses`, {
@@ -65,7 +85,7 @@ async function postOpenAIResponse(
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
     },
-    body: JSON.stringify({ model: OPENAI_MODEL, store: false, ...body }),
+    body: JSON.stringify({ ...body, model, store: false }),
   });
   if (!response.ok) {
     throw new Error(
@@ -75,11 +95,15 @@ async function postOpenAIResponse(
   return response;
 }
 
-export async function testOpenAI(apiKey: string): Promise<string> {
-  const response = await postOpenAIResponse(apiKey, {
+export async function testOpenAI(
+  apiKey: string,
+  model: OpenAIModel,
+): Promise<string> {
+  const effort = minimumOpenAIEffort(model);
+  const response = await postOpenAIResponse(apiKey, model, {
     input: "Reply with just: pong",
-    reasoning: { effort: "none" },
-    max_output_tokens: 64,
+    reasoning: { effort },
+    max_output_tokens: effort === "none" ? 64 : 1024,
   });
   const data = (await response.json()) as unknown as OpenAIResponse;
   const text = getOutputText(data);
@@ -91,6 +115,7 @@ export async function testOpenAI(apiKey: string): Promise<string> {
 
 export async function streamOpenAIResponse(options: {
   apiKey: string;
+  model: OpenAIModel;
   prompt: string;
   pdfBase64?: string;
   fileName?: string;
@@ -99,10 +124,11 @@ export async function streamOpenAIResponse(options: {
 }): Promise<SummarizeResult> {
   const {
     apiKey,
+    model,
     prompt,
     pdfBase64,
     fileName,
-    reasoningEffort = DEFAULT_OPENAI_REASONING_EFFORT,
+    reasoningEffort,
     onStreamChunk,
   } = options;
   if (pdfBase64) {
@@ -127,10 +153,12 @@ export async function streamOpenAIResponse(options: {
     });
   }
 
-  const response = await postOpenAIResponse(apiKey, {
+  const response = await postOpenAIResponse(apiKey, model, {
     instructions: "You are an academic assistant.",
     input: [{ role: "user", content }],
-    reasoning: { effort: reasoningEffort },
+    reasoning: {
+      effort: normalizeOpenAIReasoningEffort(reasoningEffort, model),
+    },
     max_output_tokens: OPENAI_MAX_OUTPUT_TOKENS,
     truncation: "disabled",
     stream: true,

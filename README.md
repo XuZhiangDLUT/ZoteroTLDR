@@ -47,11 +47,13 @@ Open **Tools > Plugins** (called **Add-ons** in older versions), click the gear,
 
 ### OpenAI
 
-Select **OpenAI (Official)** and enter your project API key. The profile uses `gpt-6-luna` at `https://api.openai.com/v1/responses`. **Reasoning Effort** defaults to `max` and also supports `none`, `low`, `medium`, `high`, and `xhigh`. The model has a 1,050,000-token context window and a 922,000-token input limit. Reasoning and visible text share the 128,000-token output budget. [GPT-6 Luna documentation](https://developers.openai.com/api/docs/models/gpt-6-luna)
+Select **OpenAI (Official)** and enter your project API key. Choose `gpt-6-luna` (default), `gpt-6.1-terra`, `gpt-6.2-sol`, `gpt-6.2-astra`, or `gpt-6.3-astra`. Tests and summaries use the selected model at `https://api.openai.com/v1/responses`. Availability depends on your project.
+
+**Reasoning Effort** supports `low`, `medium`, `high`, `xhigh`, and `max` (default). Luna and Terra also offer `none`. Switching from `none` to a model that requires reasoning selects `low`. Switching back restores `none` unless you changed the effort. **Test API** checks model access at the lowest supported effort.
 
 If **Custom Prompt Template** is empty, OpenAI inherits a custom template from the provider you switched from (MiMo Balance API if no source has been recorded). If that provider has no custom template, OpenAI uses the built-in template for the current PDF mode.
 
-Remote PDF upload is the default. Files at or above 50 MB fall back to local text extraction. You can also select local text extraction in settings. **Test API** sends a short request with reasoning disabled to check access to the model.
+Remote PDF upload is the default. Files at or above 50 MB fall back to local text extraction. You can also select local text extraction in settings.
 
 ### Provider Defaults
 

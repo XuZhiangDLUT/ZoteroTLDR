@@ -2,6 +2,7 @@
 pref("activeProvider", "mimo-balance-api");
 
 pref("openaiNativeApiKey", "");
+pref("openaiNativeModel", "gpt-6-luna");
 pref("openaiNativeReasoningEffort", "max");
 pref("openaiNativePdfParseMode", "remote");
 pref("openaiNativeConcurrency", 1);

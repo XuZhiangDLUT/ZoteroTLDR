@@ -9,6 +9,7 @@ declare namespace _ZoteroTypes {
     PluginPrefsMap: {
       "activeProvider": string;
       "openaiNativeApiKey": string;
+      "openaiNativeModel": string;
       "openaiNativeReasoningEffort": string;
       "openaiNativePdfParseMode": string;
       "openaiNativeConcurrency": number;

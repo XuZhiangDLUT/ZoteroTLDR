@@ -1,5 +1,9 @@
 import type { AddonPrefs } from "../utils/prefs";
-import { streamOpenAIResponse, testOpenAI } from "./openai";
+import {
+  normalizeOpenAIModel,
+  streamOpenAIResponse,
+  testOpenAI,
+} from "./openai";
 
 export interface SummarizeOptions {
   title: string;
@@ -30,7 +34,7 @@ export interface SummarizeResult {
 function summarizeWithOpenAI(
   opts: Omit<
     Parameters<typeof streamOpenAIResponse>[0],
-    "apiKey" | "reasoningEffort"
+    "apiKey" | "model" | "reasoningEffort"
   > & {
     prefs: AddonPrefs;
   },
@@ -39,6 +43,7 @@ function summarizeWithOpenAI(
   return streamOpenAIResponse({
     ...input,
     apiKey: getApiKey(prefs),
+    model: normalizeOpenAIModel(prefs.model),
     reasoningEffort: prefs.openaiReasoningEffort,
   });
 }
@@ -173,7 +178,7 @@ export async function summarize(
  */
 export async function testAPI(prefs: AddonPrefs): Promise<string> {
   if (prefs.provider === "openai-native") {
-    return testOpenAI(getApiKey(prefs));
+    return testOpenAI(getApiKey(prefs), normalizeOpenAIModel(prefs.model));
   }
 
   const request = buildOpenAICompatibleChatRequest({

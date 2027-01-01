@@ -2494,11 +2494,12 @@ export class AISummaryModule {
    */
   static async testAPI(): Promise<void> {
     const prefs = getPrefs();
+    const target = `${prefs.providerLabel} / ${prefs.model}`;
     try {
       const response = await testAPI(prefs);
-      ztoolkit.getGlobal("alert")(`连接成功：${response}`);
+      ztoolkit.getGlobal("alert")(`${target}\n连接成功：${response}`);
     } catch (e: any) {
-      ztoolkit.getGlobal("alert")(`连接失败：${e?.message || e}`);
+      ztoolkit.getGlobal("alert")(`${target}\n连接失败：${e?.message || e}`);
     }
   }
 }

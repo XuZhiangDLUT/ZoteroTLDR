@@ -203,11 +203,13 @@ test("OpenAI rejects a partial local summary after reaching the output budget", 
 test("OpenAI reads saved reasoning effort and defaults older installations to max", () => {
   const previous = globalThis.Zotero;
   let saved: string | undefined;
+  let model: string | undefined;
   globalThis.Zotero = {
     Prefs: {
       get(key: string) {
         if (key.endsWith(".activeProvider")) return "openai-native";
         if (key.endsWith(".openaiNativeReasoningEffort")) return saved;
+        if (key.endsWith(".openaiNativeModel")) return model;
       },
     },
   } as typeof Zotero;
@@ -215,6 +217,12 @@ test("OpenAI reads saved reasoning effort and defaults older installations to ma
     assert.equal(getPrefs().openaiReasoningEffort, "max");
     saved = "none";
     assert.equal(getPrefs().openaiReasoningEffort, "none");
+    assert.equal(getPrefs().model, "gpt-6-luna");
+    model = "bad-name";
+    assert.equal(getPrefs().model, "gpt-6-luna");
+    model = "gpt-6.2-sol";
+    assert.equal(getPrefs().model, "gpt-6.2-sol");
+    assert.equal(getPrefs().openaiReasoningEffort, "low");
     saved = "xhigh";
     assert.equal(getPrefs().openaiReasoningEffort, "xhigh");
     saved = "invalid";
@@ -274,4 +282,79 @@ test("OpenAI connection testing uses a bounded Responses request", async (t) => 
     });
   });
   assert.equal(await testAPI(makePrefs({ provider: "openai-native" })), "pong");
+});
+
+test("OpenAI project tests and both summary modes use the chosen model and supported effort", async (t) => {
+  const calls: Record<string, any>[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    assert.equal(url, "https://api.openai.com/v1/responses");
+    const body = JSON.parse(String(init.body));
+    for (const field of [
+      "extra_body",
+      "temperature",
+      "max_tokens",
+      "messages",
+    ]) {
+      assert.equal(field in body, false);
+    }
+    calls.push(body);
+    const response = {
+      status: "completed",
+      output: [
+        { type: "message", content: [{ type: "output_text", text: "pong" }] },
+      ],
+    };
+    return body.stream
+      ? new Response(
+          "data: " +
+            JSON.stringify({ type: "response.completed", response }) +
+            "\n\n",
+        )
+      : Response.json(response);
+  });
+
+  for (const [model, minimum] of [
+    ["gpt-6-luna", "none"],
+    ["gpt-6.1-terra", "none"],
+    ["gpt-6.2-sol", "low"],
+    ["gpt-6.2-astra", "low"],
+    ["gpt-6.3-astra", "low"],
+  ] as const) {
+    const prefs = makePrefs({
+      provider: "openai-native",
+      model,
+      enableThoughts: true,
+      openaiReasoningEffort: "max",
+    });
+    assert.equal(await testAPI(prefs), "pong");
+    const probe = calls.pop()!;
+    assert.equal(probe.model, model);
+    assert.deepEqual(probe.reasoning, { effort: minimum });
+    assert.equal(probe.max_output_tokens, minimum === "none" ? 64 : 1024);
+    for (const effort of [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max",
+    ] as const) {
+      const opts = {
+        prefs: { ...prefs, openaiReasoningEffort: effort },
+        title: "A",
+        prompt: "Summarize",
+      };
+      await summarizeWithRemotePdf({ ...opts, pdfBase64: "JVBERg==" });
+      await summarizeWithTextStream({ ...opts, content: "A" });
+      assert.equal(calls.length, 2);
+      for (const body of calls.splice(0)) {
+        assert.equal(body.model, model);
+        assert.equal(
+          body.reasoning.effort,
+          effort === "none" ? minimum : effort,
+        );
+        assert.equal(body.max_output_tokens, 128000);
+      }
+    }
+  }
 });

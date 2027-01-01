@@ -308,8 +308,8 @@
     >
 
     <html:p data-l10n-id="pref-openai-compatible-hint">
-      For api.openai.com and GPT-6 Luna's reasoning setting, use OpenAI
-      (Official).
+      Use OpenAI (Official) to select an OpenAI model and reasoning effort for
+      api.openai.com.
     </html:p>
     <hbox>
       <button
@@ -1046,8 +1046,8 @@
     >
 
     <html:p data-l10n-id="pref-openai-limits">
-      GPT-6 Luna supports up to 922,000 input tokens and 128,000 tokens shared
-      by reasoning and output.
+      Test API uses the lowest supported effort. Summaries use your selection
+      below.
     </html:p>
 
     <hbox align="center">
@@ -1065,6 +1065,51 @@
         placeholder="sk-proj-..."
         style="width: 350px"
       />
+    </hbox>
+
+    <hbox align="center">
+      <label
+        data-l10n-id="pref-model"
+        control="zotero-prefpane-__addonRef__-openaiNativeModel"
+        style="width: 120px"
+        >Model:</label
+      >
+      <menulist
+        id="zotero-prefpane-__addonRef__-openaiNativeModel"
+        native="true"
+        style="width: 220px"
+      >
+        <menupopup>
+          <menuitem value="gpt-6-luna" label="gpt-6-luna" />
+          <menuitem value="gpt-6.1-terra" label="gpt-6.1-terra" />
+          <menuitem value="gpt-6.2-sol" label="gpt-6.2-sol" />
+          <menuitem value="gpt-6.2-astra" label="gpt-6.2-astra" />
+          <menuitem value="gpt-6.3-astra" label="gpt-6.3-astra" />
+        </menupopup>
+      </menulist>
+    </hbox>
+
+    <hbox align="center">
+      <label
+        data-l10n-id="pref-openai-reasoning-effort"
+        control="zotero-prefpane-__addonRef__-openaiNativeReasoningEffort"
+        style="width: 120px"
+        >Reasoning Effort:</label
+      >
+      <menulist
+        id="zotero-prefpane-__addonRef__-openaiNativeReasoningEffort"
+        native="true"
+        style="width: 220px"
+      >
+        <menupopup>
+          <menuitem value="none" label="none" />
+          <menuitem value="low" label="low" />
+          <menuitem value="medium" label="medium" />
+          <menuitem value="high" label="high" />
+          <menuitem value="xhigh" label="xhigh" />
+          <menuitem value="max" label="max" />
+        </menupopup>
+      </menulist>
     </hbox>
 
     <hbox align="center">
@@ -1091,29 +1136,6 @@
             data-l10n-id="pref-menu-pdf-parse-mode-local"
             label="Local (extract text)"
           />
-        </menupopup>
-      </menulist>
-    </hbox>
-
-    <hbox align="center">
-      <label
-        data-l10n-id="pref-openai-reasoning-effort"
-        control="zotero-prefpane-__addonRef__-openaiNativeReasoningEffort"
-        style="width: 120px"
-        >Reasoning Effort:</label
-      >
-      <menulist
-        id="zotero-prefpane-__addonRef__-openaiNativeReasoningEffort"
-        native="true"
-        style="width: 180px"
-      >
-        <menupopup>
-          <menuitem value="none" label="none" />
-          <menuitem value="low" label="low" />
-          <menuitem value="medium" label="medium" />
-          <menuitem value="high" label="high" />
-          <menuitem value="xhigh" label="xhigh" />
-          <menuitem value="max" label="max" />
         </menupopup>
       </menulist>
     </hbox>

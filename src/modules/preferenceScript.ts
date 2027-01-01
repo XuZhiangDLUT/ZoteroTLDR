@@ -9,7 +9,13 @@ import {
   setActiveProvider,
   setPref,
 } from "../utils/prefs";
-import { DEFAULT_OPENAI_REASONING_EFFORT } from "../llm/openai";
+import {
+  DEFAULT_OPENAI_MODEL,
+  DEFAULT_OPENAI_REASONING_EFFORT,
+  minimumOpenAIEffort,
+  normalizeOpenAIModel,
+  normalizeOpenAIReasoningEffort,
+} from "../llm/openai";
 
 interface PreferenceMenuList extends Element {
   value: string;
@@ -55,6 +61,7 @@ function initMenuLists(win: Window) {
   const menuPrefs = [
     ["activeProvider", DEFAULT_PROVIDER],
     ["geminiPdfParseMode", "remote"],
+    ["openaiNativeModel", DEFAULT_OPENAI_MODEL],
     ["openaiNativePdfParseMode", "remote"],
     ["openaiNativeReasoningEffort", DEFAULT_OPENAI_REASONING_EFFORT],
     ["openaiCompatiblePdfParseMode", "remote"],
@@ -81,10 +88,33 @@ function initMenuLists(win: Window) {
         win.setTimeout(() => updateProviderSettingsVisibility(doc), 0);
       } else {
         setPref(pref, select.value);
+        if (pref === "openaiNativeModel") updateReasoningOptions(doc);
         if (pref.endsWith("PdfParseMode")) updatePromptPreview(doc);
       }
     });
   }
+  updateReasoningOptions(doc);
+}
+
+function updateReasoningOptions(doc: Document) {
+  const select = doc.querySelector<PreferenceMenuList>(
+    `#${paneId}openaiNativeReasoningEffort`,
+  );
+  if (!select) return;
+  const model = normalizeOpenAIModel(getPref("openaiNativeModel"));
+  const none = select.querySelector('menuitem[value="none"]');
+  if (minimumOpenAIEffort(model) === "none") {
+    none?.removeAttribute("hidden");
+    none?.removeAttribute("disabled");
+  } else {
+    none?.setAttribute("hidden", "true");
+    none?.setAttribute("disabled", "true");
+  }
+  // Preserve a saved "none" when switching back to Luna or Terra.
+  select.value = normalizeOpenAIReasoningEffort(
+    getPref("openaiNativeReasoningEffort"),
+    model,
+  );
 }
 
 function selectOfficialOpenAI(event: Event) {
